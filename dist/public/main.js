@@ -1,6 +1,80 @@
 'use strict';
 
 {
+    // ============================================
+    // === Options 界面：排序插件總開關 ===
+    // ============================================
+    const STORAGE_KEY_SORT_ENABLED = 'hfs_fixed_folder_order_enabled';
+    const TOGGLE_ID = 'fixed-folder-order-toggle';
+
+    function isLocalStorageSupported() {
+        try {
+            localStorage.setItem('__t', '1');
+            localStorage.removeItem('__t');
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function getSortEnabled() {
+        if (!isLocalStorageSupported()) return true;
+        const val = localStorage.getItem(STORAGE_KEY_SORT_ENABLED);
+        return val === null ? true : val === 'true';   // 默認開啟
+    }
+
+    function setSortEnabled(value) {
+        if (isLocalStorageSupported()) {
+            localStorage.setItem(STORAGE_KEY_SORT_ENABLED, value ? 'true' : 'false');
+        }
+    }
+
+    // 向 Options 對話框注入開關
+    function insertSortToggle() {
+        const optionsDialog = document.querySelector('.dialog[aria-modal="true"]');
+        if (!optionsDialog || document.getElementById(TOGGLE_ID)) return;
+
+        const themeSelect = document.getElementById('option-theme');
+        if (!themeSelect) return;
+
+        const toggleHTML = `
+          <div id="${TOGGLE_ID}" style="display:block;margin-top:1em">
+            <label style="display:block;cursor:pointer">
+              <input type="checkbox" id="fixed-folder-order-checkbox">
+              Enable Custom Sorting
+            </label>
+          </div>
+        `;
+        themeSelect.insertAdjacentHTML('afterend', toggleHTML);
+
+        const checkbox = document.getElementById('fixed-folder-order-checkbox');
+        checkbox.checked = getSortEnabled();
+        checkbox.addEventListener('change', (e) => {
+            setSortEnabled(e.target.checked);
+            if (typeof HFS.reloadList === 'function') HFS.reloadList();
+        });
+    }
+
+    // 監聽 Options 對話框出現
+    function initOptionsObserver() {
+        const observer = new MutationObserver(() => {
+            const title = document.querySelector('.dialog-title')?.textContent || '';
+            if (title.includes('Options')) {
+                setTimeout(insertSortToggle, 100);
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(initOptionsObserver, 500));
+    } else {
+        setTimeout(initOptionsObserver, 500);
+    }
+
+    // ============================================
+    // === 原有排序邏輯 ===
+    // ============================================
     function getConfig() {
         return HFS.getPluginConfig()
     }
@@ -48,6 +122,9 @@
     }
 
     HFS.onEvent('sortCompare', ({ a, b }) => {
+        // 開關關閉時不介入排序，返回 0 交給原生邏輯
+        if (!getSortEnabled()) return 0
+
         if (!shouldHandle()) return 0
 
         const nameA = a.n || a.name || ''
