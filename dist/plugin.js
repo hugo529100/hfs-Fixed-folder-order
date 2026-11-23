@@ -1,7 +1,8 @@
 exports.version = 2.3
 exports.description = "Folders first + DESCRIPT.ION comment tag ordering"
 exports.apiRequired = 8.87
-exports.repo = "Hug3O/Fixed-folder-order"
+exports.repo = "hugo529100/hfs-Fixed-folder-order"
+
 exports.frontend_js = "main.js"
 
 exports.config = {
