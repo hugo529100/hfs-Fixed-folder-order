@@ -1,4 +1,4 @@
-exports.version = 3.1
+exports.version = 3.2
 exports.description = "Folders first + DESCRIPT.ION comment tag ordering"
 exports.apiRequired = 8.87
 exports.repo = "hugo529100/hfs-Fixed-folder-order"
@@ -102,6 +102,7 @@ exports.onDirEntry = ({ entry, node, listUri }) => {
     try {
         if (!entry || entry.comment)          // HFS 已經給了就尊重它
             return
+        if (node?.see_without_probing) return
         const src = node && node.source
         if (!src || typeof src !== 'string')  // 虛擬節點／遠端節點沒有本機路徑
             return
