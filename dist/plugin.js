@@ -1,4 +1,4 @@
-exports.version = 3.2
+exports.version = 3.4
 exports.description = "Folders first + DESCRIPT.ION comment tag ordering"
 exports.apiRequired = 8.87
 exports.repo = "hugo529100/hfs-Fixed-folder-order"
@@ -168,7 +168,8 @@ exports.config = {
         frontend: true,
         helperText: "One folder name per line. Folders listed here will appear first, in this exact order. The comparison is case-insensitive, and * works as a wildcard.",
         defaultValue:
-`Musics
+`Radio
+Musics
 Movies
 Youtube
 Albums
