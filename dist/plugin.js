@@ -1,4 +1,4 @@
-exports.version = 3.4
+exports.version = 3.5
 exports.description = "Folders first + DESCRIPT.ION comment tag ordering"
 exports.apiRequired = 8.87
 exports.repo = "hugo529100/hfs-Fixed-folder-order"
@@ -148,7 +148,7 @@ exports.config = {
         showIf: x => x.config_tab === 'scope',
         type: "select",
         label: "Sorting Scope",
-        defaultValue: "root",
+        defaultValue: "global",
         frontend: true,
         options: {
             "Root directory only": "root",
@@ -160,6 +160,15 @@ exports.config = {
     // ============================================
     // === 2. Folder Order ===
     // ============================================
+    fixedOrderEnabled: {
+        showIf: x => x.config_tab === 'folder',
+        type: "boolean",
+        label: "Enable Folder Order",
+        defaultValue: true,
+        frontend: true,
+        helperText: "Turn the custom folder order on/off. Folders are still listed before files either way."
+    },
+
     fixedOrder: {
         showIf: x => x.config_tab === 'folder',
         type: "string",
@@ -180,6 +189,15 @@ Tools`
     // ============================================
     // === 3. File Order ===
     // ============================================
+    fileOrderEnabled: {
+        showIf: x => x.config_tab === 'file',
+        type: "boolean",
+        label: "Enable File Order",
+        defaultValue: false,
+        frontend: true,
+        helperText: "Turn the custom file order on/off. Off by default: files keep HFS's normal order."
+    },
+
     fileOrder: {
         showIf: x => x.config_tab === 'file',
         type: "string",
@@ -202,7 +220,7 @@ Tools`
         showIf: x => x.config_tab === 'comment',
         type: "boolean",
         label: "Enable DESCRIPT.ION Comment Sorting",
-        defaultValue: false,
+        defaultValue: true,
         frontend: true,
         helperText: "Sort entries according to tags found in DESCRIPT.ION comments."
     },
@@ -213,9 +231,10 @@ Tools`
         label: "Comment Tags Order",
         multiline: true,
         frontend: true,
-        helperText: "One tag per line. Entries with earlier tags appear first.",
+        helperText: "One tag per line. Entries with earlier tags appear first. Wildcards are supported, so top* matches top, top1, top-something, ...",
         defaultValue:
 `top
+top*
 featured
 important`
     },

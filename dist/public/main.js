@@ -1,5 +1,5 @@
 'use strict';
-/* Fixed-folder-order — 前端部分 (v3.0)
+/* Fixed-folder-order — 前端部分 (v3.5)
  *
  * 這個檔案是在「瀏覽器」裡執行，跟 HFS 主機是 Windows 還是 Linux 沒有直接關係。
  * 既然如此，它就不該依賴任何「只在某種環境剛好成立」的東西。舊版有三個弱點，
@@ -35,18 +35,20 @@
     'use strict';
 
     var PLUGIN_NAME = 'Fixed-folder-order';
-    var VERSION = '3.1';
+    var VERSION = '3.5';
     var STORAGE_KEY = 'hfs_fixed_folder_order_enabled';
     var TOGGLE_ID = 'fixed-folder-order-toggle';
 
     // 與 plugin.js 的 defaultValue 一致：只在「設定完全不存在」時墊檔；
     // 使用者把某欄清成空字串時仍然尊重空字串。
     var DEFAULTS = {
-        scope: 'root',
-        fixedOrder: 'Musics\nMovies\nYoutube\nAlbums\nBooks\nTools',
+        scope: 'global',
+        fixedOrderEnabled: true,
+        fixedOrder: 'Radio\nMusics\nMovies\nYoutube\nAlbums\nBooks\nTools',
+        fileOrderEnabled: false,
         fileOrder: '*.mp4\n*.mp3\n*.jp*g\n*.png\n*.pdf',
-        commentOrderEnabled: false,
-        commentOrder: 'top\nfeatured\nimportant'
+        commentOrderEnabled: true,
+        commentOrder: 'top\ntop*\nfeatured\nimportant'
     };
 
     // ============================================================
@@ -219,6 +221,7 @@
 
     function isOn(key) {
         var v = getConfig()[key];
+        if (v === undefined) v = DEFAULTS[key];
         return v === true || v === 'true' || v === 1 || v === '1';
     }
 
@@ -374,9 +377,15 @@
             }
         }
 
-        // 3. 資料夾順序 / 檔案順序
-        var orderPatterns = patternsFor(folderA ? 'fixedOrder' : 'fileOrder');
-        if (orderPatterns.length) {
+        // 3. 資料夾順序 / 檔案順序（各有獨立開關，預設：資料夾開、檔案關）
+        var orderPatterns = null;
+        if (folderA) {
+            if (isOn('fixedOrderEnabled')) orderPatterns = patternsFor('fixedOrder');
+        }
+        else {
+            if (isOn('fileOrderEnabled')) orderPatterns = patternsFor('fileOrder');
+        }
+        if (orderPatterns && orderPatterns.length) {
             var ia = firstMatch(entryName(a), orderPatterns);
             var ib = firstMatch(entryName(b), orderPatterns);
             if (ia >= 0 && ib < 0) return -1;
@@ -390,7 +399,14 @@
     // 除錯用：把「為什麼回這個值」講清楚
     function explain(a, b) {
         var folderA = isFolder(a), folderB = isFolder(b);
-        var orderPatterns = patternsFor(folderA ? 'fixedOrder' : 'fileOrder');
+        var orderPatterns = null;
+        if (folderA) {
+            if (isOn('fixedOrderEnabled')) orderPatterns = patternsFor('fixedOrder');
+        }
+        else {
+            if (isOn('fileOrderEnabled')) orderPatterns = patternsFor('fileOrder');
+        }
+        orderPatterns = orderPatterns || [];
         var tagPatterns = patternsFor('commentOrder');
         return {
             a: entryName(a) + (folderA ? '/' : ''),
@@ -431,7 +447,9 @@
                 currentUri: currentUri(),
                 rootPath: ROOT_PATH,
                 sortEnabled: getSortEnabled(),
+                folderOrderEnabled: isOn('fixedOrderEnabled'),
                 fixedOrder: patternsFor('fixedOrder').map(function (p) { return p.raw }),
+                fileOrderEnabled: isOn('fileOrderEnabled'),
                 fileOrder: patternsFor('fileOrder').map(function (p) { return p.raw }),
                 commentOrderEnabled: isOn('commentOrderEnabled'),
                 commentOrder: patternsFor('commentOrder').map(function (p) { return p.raw }),
@@ -534,8 +552,8 @@
             console.log('[Fixed-folder-order] v' + VERSION + ' ready'
                 + ' | config=' + cfgSource
                 + ' | scope=' + rawOf('scope')
-                + ' | folders=' + patternsFor('fixedOrder').length
-                + ' | files=' + patternsFor('fileOrder').length
+                + ' | folderOrder=' + isOn('fixedOrderEnabled') + '(' + patternsFor('fixedOrder').length + ')'
+                + ' | fileOrder=' + isOn('fileOrderEnabled') + '(' + patternsFor('fileOrder').length + ')'
                 + ' | comments=' + isOn('commentOrderEnabled')
                 + ' | event=' + registered
                 + ' | root=' + ROOT_PATH
